@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/news-image-20261206/yylunpdo/news-image-20261206/rank.svg)](https://make.fun/bounty/news-image-20261206/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
 [![reward](https://make.fun/badge/news-image-20261206/yylunpdo/news-image-20261206/reward.svg)](https://make.fun/bounty/news-image-20261206?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
 
-One image that sums up the world's news of Sunday 6 December 2026,
-drawn entirely by `main.py` (Python 3.13, standard library only — no
-Pillow, no assets, no network).
+One image that sums up the world's news of Sunday 6 December 2026.
+Everything in it is drawn by `main.py` — Python 3.13, standard
+library only, no Pillow, no assets, no network calls at all.
 
 ## The image
 
@@ -41,8 +41,9 @@ fully deterministic: two runs write byte-identical files.
 
 ## How it is drawn
 
-`main.py` contains its own tiny graphics stack: an RGB canvas with
-rectangles, lines, discs, ellipses and scanline polygon fills; a hand-made
-5x7 bitmap font; and a PNG encoder built on `zlib` (filter none, fixed
-compression level). Nothing is read from disk and nothing is random, so the
-output bytes never change between runs.
+`main.py` carries its own tiny graphics stack: an RGB canvas with
+rectangles, lines, discs, ellipses and scanline polygon fills; a
+hand-made 5x7 bitmap font; and a PNG encoder built on `zlib`
+(filter none, fixed compression level). It reads nothing from disk
+and uses nothing random, so the output bytes never change between
+runs.
