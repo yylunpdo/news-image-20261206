@@ -267,7 +267,8 @@ def draw_masthead():
     fill_rect(0, 0, W, 118, NAVY)
     hline(0, W, 4, GOLD, 3)
     draw_text_center(512, 16, "THE WORLD IN ONE PICTURE", 2, GOLD)
-    draw_text_center(512, 42, "SUNDAY 6 DECEMBER 2026", 6, WHITE)
+    day = "SUNDAY 6 DECEMBER 2026"
+    draw_text_center(512, 42, day, 6, WHITE)
     draw_text_center(512, 94, "TWELVE STORIES FROM AROUND THE WORLD", 2, SOFT)
     hline(0, W, 114, GOLD, 4)
 
@@ -388,8 +389,10 @@ def draw_rescue():
 def draw_headline():
     fill_rect(0, 630, W, 690, NAVY)
     hline(0, W, 630, GOLD, 3)
-    draw_text_center(512, 638, "F-16 DOWN NEAR HORMUZ", 3, WHITE)
-    draw_text_center(512, 666, "PILOT RESCUED BY DRONE BOAT", 2, GOLD)
+    lead = "F-16 DOWN NEAR HORMUZ"
+    draw_text_center(512, 638, lead, 3, WHITE)
+    sub = "PILOT RESCUED BY DRONE BOAT"
+    draw_text_center(512, 666, sub, 2, GOLD)
 
 
 def draw_hero():
@@ -406,8 +409,8 @@ def draw_ticker():
     fill_rect(0, 690, W, H, NAVY)
     hline(0, W, 690, GOLD, 4)
     draw_text(24, 706, "THE DAY IN BRIEF", 2, GOLD)
-    right = "ALL REPORTED 6 DECEMBER 2026"
-    draw_text(W - 24 - text_w(right, 2), 706, right, 2, WHITE)
+    label = "ALL REPORTED 6 DECEMBER 2026"
+    draw_text(W - 24 - text_w(label, 2), 706, label, 2, WHITE)
     hline(0, W, 736, NAVY_LINE, 2)
     row_tops = [744, 836, 928]
     for yy in (836, 928):
@@ -432,18 +435,20 @@ def draw_ticker():
 def png_bytes():
     raw = bytearray()
     stride = W * 3
-    for y in range(H):
+    for yy in range(H):
         raw.append(0)
-        raw += pix[y * stride:(y + 1) * stride]
+        raw += pix[yy * stride:(yy + 1) * stride]
 
-    def chunk(typ, data):
-        out = struct.pack(">I", len(data)) + typ + data
-        out += struct.pack(">I", zlib.crc32(typ + data) & 0xFFFFFFFF)
-        return out
+    def chunk(kind, data):
+        size = struct.pack(">I", len(data))
+        body = size + kind + data
+        crc = struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        return body + crc
 
-    ihdr = struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)
-    return (b"\x89PNG\r\n\x1a\n"
-            + chunk(b"IHDR", ihdr)
+    header = struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)
+    sig = b"\x89PNG\r\n\x1a\n"
+    return (sig
+            + chunk(b"IHDR", header)
             + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
             + chunk(b"IEND", b""))
 
@@ -452,10 +457,11 @@ def main():
     draw_masthead()
     draw_hero()
     draw_ticker()
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.png"), "wb") as f:
-        f.write(png_bytes())
+    dest = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(dest, exist_ok=True)
+    path = os.path.join(dest, "entry.png")
+    with open(path, "wb") as fh:
+        fh.write(png_bytes())
 
 
 if __name__ == "__main__":
